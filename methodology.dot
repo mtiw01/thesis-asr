@@ -1,0 +1,24 @@
+digraph experiment {
+graph [bgcolor="white",nodesep=.24,ranksep=.42,pad=.12]
+node [shape=box,style="rounded,filled",fontname="Helvetica",fontsize=12,color="#496584",fillcolor="#edf3fa",margin=".14,.10"]
+edge [color="#496584",arrowsize=.65]
+audio [label="Held-out lecture audio"]
+base [label="Pretrained ASR model"]
+ft [label="Fine-tuned ASR model"]
+audio -> {base ft}
+node [fillcolor="#fff3e5",color="#bc6916"]
+b [label="Baseline"]
+bb [label="Baseline\n+ word boosting"]
+f [label="Fine-tuned"]
+fb [label="Fine-tuned\n+ word boosting"]
+base -> {b bb}
+ft -> {f fb}
+node [fillcolor="#e5f5f1",color="#008673"]
+norm [label="Normalise transcripts"]
+ref [label="Reference transcripts"]
+{b bb f fb} -> norm
+ref -> norm
+{rank=same; ref norm}
+wer [label="Calculate WER and compare conditions"]
+norm -> wer
+}
