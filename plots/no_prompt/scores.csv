@@ -1,0 +1,9 @@
+model,condition,rows,wer_percent,reduction_vs_baseline_pp
+qwen_0.6B,Baseline (no prompt),16334,28.937444976277828,0.0
+qwen_0.6B,Fine-tuned (no prompt),16334,7.351319517684211,21.586125458593617
+qwen_1.7B,Baseline (no prompt),16334,28.55975313315966,0.0
+qwen_1.7B,Fine-tuned (no prompt),16334,6.671053540898588,21.888699592261073
+whisper_medium,Baseline (no prompt),16334,26.87501314559915,0.0
+whisper_medium,Fine-tuned (no prompt),16334,7.848598754247907,19.026414391351246
+whisper_turbo,Baseline (no prompt),16334,26.76774505650354,0.0
+whisper_turbo,Fine-tuned (no prompt),16334,8.281276760683992,18.48646829581955
