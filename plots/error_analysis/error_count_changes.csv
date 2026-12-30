@@ -1,0 +1,5 @@
+model,Substitutions,Deletions,Insertions
+Qwen3-ASR 0.6B,-956,-2306,-98
+Qwen3-ASR 1.7B,-1499,-2582,526
+Whisper Medium,-1180,-7671,991
+Whisper Turbo,826,-7089,1669

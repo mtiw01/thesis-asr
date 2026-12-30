@@ -1,0 +1,30 @@
+digraph FineTuning {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.55, compound=true, newrank=true, fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, margin="0.20,0.14", color="#94A3B8", fontcolor="#334155"];
+  edge [color="#94A3B8", penwidth=1.5, arrowsize=0.7];
+  pretrained [label="Pretrained Model\nOriginal weights W_0", fillcolor="#334155", fontcolor="white", color="#334155"];
+  subgraph cluster_lora {
+    label="LoRA Fine-Tuning\nParameter-efficient fine-tuning";
+    style="rounded,filled"; color="#60A5FA"; fillcolor="#EFF6FF"; fontcolor="#1D4ED8"; fontsize=16; margin=18;
+    frozen [label="Frozen Weights\nW_0\nNo updates", fillcolor="#E2E8F0"];
+    adapters [label="Trainable Adapters\nA, B\nΔW = (α/r)BA", fillcolor="#DCFCE7", color="#22C55E", fontcolor="#166534"];
+    combine [label="Combine Weights\nW′ = W_0 + ΔW", fillcolor="#DBEAFE", color="#60A5FA", fontcolor="#1E40AF"];
+    {rank=same; frozen; adapters;}
+    frozen -> combine;
+    adapters -> combine;
+  }
+  subgraph cluster_full {
+    label="Full Fine-Tuning\nAll parameters trainable";
+    style="rounded,filled"; color="#FB923C"; fillcolor="#FFF7ED"; fontcolor="#C2410C"; fontsize=16; margin=18;
+    training [label="End-to-End Training\nUpdate all model weights\nW_0 → W′", fillcolor="#FFEDD5", color="#FB923C", fontcolor="#9A3412"];
+  }
+  lora_model [label="Fine-Tuned Model\nLoRA-adapted weights", fillcolor="#334155", color="#334155", fontcolor="white"];
+  full_model [label="Fine-Tuned Model\nFully updated weights", fillcolor="#334155", color="#334155", fontcolor="white"];
+  pretrained -> frozen [lhead=cluster_lora];
+  pretrained -> adapters [style=invis];
+  pretrained -> training [lhead=cluster_full];
+  {rank=same; frozen; adapters; training;}
+  combine -> lora_model [ltail=cluster_lora];
+  training -> full_model [ltail=cluster_full, minlen=2];
+  {rank=same; lora_model; full_model;}
+}

@@ -13,6 +13,7 @@ from pathlib import Path
 from statistics import mean
 
 import matplotlib
+from scripts.normalize_text import normalize_text
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -106,9 +107,11 @@ def score_row(row, scale, average):
     if "ref" in row and "hyp" in row:
         from jiwer import process_words
 
-        result = process_words(row["ref"], row["hyp"])
+        reference = normalize_text(row["ref"])
+        hypothesis = normalize_text(row["hyp"])
+        result = process_words(reference, hypothesis)
         edits = result.substitutions + result.deletions + result.insertions
-        return edits, len(row["ref"].split())
+        return edits, len(reference.split())
 
     if "wer" in row:
         wer = row["wer"]

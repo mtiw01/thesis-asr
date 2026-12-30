@@ -7,10 +7,10 @@ base [label="Pretrained ASR model"]
 ft [label="Fine-tuned ASR model"]
 audio -> {base ft}
 node [fillcolor="#fff3e5",color="#bc6916"]
-b [label="Baseline"]
-bb [label="Baseline\n+ word boosting"]
-f [label="Fine-tuned"]
-fb [label="Fine-tuned\n+ word boosting"]
+b [label="Baseline\n (pretrained model)"]
+bb [label="Baseline\n(pretrained model)\n+ vocabulary prompting\n\nngram2_words10\nngram2_words20\nngram3_words50"]
+f [label="Fine-tuned model"]
+fb [label="Fine-tuned model\n+ vocabulary prompting\n\nngram2_words10\nngram2_words20\nngram3_words50"]
 base -> {b bb}
 ft -> {f fb}
 node [fillcolor="#e5f5f1",color="#008673"]
@@ -22,3 +22,6 @@ ref -> norm
 wer [label="Calculate WER and compare conditions"]
 norm -> wer
 }
+
+// & '.\.venv\graphviz\bin\dot.exe' -Tpdf '.\project_structure.dot' -o '.\project_structure.pdf'
+// & '.\.venv\graphviz\bin\dot.exe' -Tpng '.\project_structure.dot' -o '.\project_structure.png'
