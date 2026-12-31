@@ -1,13 +1,13 @@
 # Domain Adaptation for Automatic Speech Recognition in Academic Lecture Speech
 
-This is the code repository for my bachelor's thesis in system software. It contains the experiments and scripts used to compare Whisper and Qwen3-ASR on the M3AV academic lecture dataset. The main question I investigated was whether fine-tuning and vocabulary prompting improve recognition when a model has to transcribe discipline-specific lecture speech.
+This is the code repository for my bachelor's thesis. It contains the experiments and scripts used to compare Whisper and Qwen3-ASR on the M3AV academic lecture dataset. The main question I investigated was whether fine-tuning and vocabulary prompting improve recognition when a model has to transcribe domain-specific lecture speech.
 
 The experiments compare four setups:
 
 - baseline ASR models;
 - fine-tuned ASR models;
-- baseline ASR models with lecture vocabulary prompting; and
-- fine-tuned ASR models with lecture vocabulary prompting.
+- baseline ASR models with vocabulary prompting; and
+- fine-tuned ASR models with vocabulary prompting.
 
 The prompting vocabulary comes from OCR text extracted from the lecture slides. I used Word Error Rate (WER) to measure transcript quality and compared substitutions, deletions, and insertions across the configurations.
 
@@ -71,7 +71,7 @@ The dataset is distributed as one archive for transcripts and OCR results and ni
 
 The following download commands use Bash.
 
-Create the directories and download the transcripts and OCR archive:
+To create the directories and download the transcripts and OCR archive, use the following commands:
 
 ```bash
 mkdir -p data/raw/m3av data/processed/m3av_dataset
@@ -80,7 +80,7 @@ curl -fL "https://huggingface.co/datasets/CHHHH/M3AV_v1.0/resolve/main/dataset_v
   -o data/raw/m3av/dataset_v1.0_noaudio.tar.gz
 ```
 
-Download all nine audio archive parts:
+To download all nine audio archive parts, do the following:
 
 ```bash
 mkdir -p data/raw/m3av/dataset_v1.0_onlyaudio_tar_gz
@@ -92,7 +92,7 @@ for n in {00..08}; do
 done
 ```
 
-Download the official split definitions:
+To download the official split definitions, use the command:
 
 ```bash
 curl -fL "https://raw.githubusercontent.com/Jack-ZC8/M3AV-dataset/main/download/set_split.json" \
@@ -101,14 +101,14 @@ curl -fL "https://raw.githubusercontent.com/Jack-ZC8/M3AV-dataset/main/download/
 
 ### Extract
 
-Extract the transcripts and OCR results:
+To extract the transcripts and OCR results, use the following command:
 
 ```bash
 tar -xzf data/raw/m3av/dataset_v1.0_noaudio.tar.gz \
   -C data/processed/m3av_dataset
 ```
 
-Combine and extract the audio archive parts:
+To combine and extract the audio archive parts, do the following:
 
 ```bash
 cat data/raw/m3av/dataset_v1.0_onlyaudio_tar_gz/dataset_v1.0_onlyaudio.tar.gz.{00..08} \
@@ -135,7 +135,7 @@ data/processed/m3av_dataset/
 
 ## Preparing the data
 
-Run these scripts from `thesis-asr/` in order:
+To prepare the data, Run these scripts from `thesis-asr/` in order:
 
 ```powershell
 uv run python scripts/dataset_inspection.py
@@ -157,7 +157,7 @@ data/
     └── test/
 ```
 
-Existing non-empty audio segments are skipped when the segmentation script is rerun. Segmentation failures are written to `preparation_errors.csv` inside the corresponding split directory.
+Existing non-empty audio segments are skipped when the segmentation script is rerun. Segmentation failures are written to `preparation_errors.csv` inside the corresponding split directory. For the rest of the code to work,  `preparation_errors.csv` needs to stay empty and all segmentation needs to work.
 
 To find segments longer than 30 seconds in the train and development splits:
 
@@ -181,7 +181,7 @@ Predictions are written to `outputs/baseline_evaluation/`.
 
 ### Fine-tuning
 
-Whisper and Qwen3-ASR use separate training scripts. The main training settings used in the thesis experiments were:
+Whisper and Qwen3-ASR use separate training scripts. The main training settings used in the experiments were:
 
 | Parameter             | Value |
 | --------------------- | ----- |
@@ -209,8 +209,7 @@ uv run python scripts/qwen_training.py
 uv run python scripts/qwen_training_checkpoint.py
 ```
 
-The Qwen checkpoints are Hugging Face model directories containing both the
-model and processor.
+The Qwen checkpoints are Hugging Face model directories containing both the model and the processor.
 
 ### Transcribing with a fine-tuned model
 
@@ -257,6 +256,8 @@ uv run python scripts/extract_vocabulary.py
 
 Repeat the extraction for all three configurations.
 
+Note: If you want to use different vocabulary list, please change the code of the vocabulary prompting scripts
+
 ### Baseline models with vocabulary prompting
 
 Before running the script, check the selected vocabulary file and output directory in`scripts/baseline_word_boosting_inference.py`.
@@ -273,11 +274,13 @@ Set the checkpoint name and vocabulary settings in `scripts/training_word_boosti
 uv run python scripts/training_word_boosting_inference.py
 ```
 
-Predictions are organized under `outputs/word_boosting_words<WORDS>_ngram<NGRAM>/`.
+Predictions are organized under `outputs/word_boosting_words<WORDS>_ngram<NGRAM>/`. 
+
+Output directory and file can be changed inside `scripts/training_word_boosting_inference.py`.
 
 ## Evaluation
 
-WER is the number of substitutions, deletions, and insertions needed to turn a prediction into the reference transcription, divided by the number of words in the reference. Before scoring, the scripts normalize text by changing it to lowercase, removing punctuation, apostrophes, and hyphens, and standardizing whitespace. The evaluation uses `jiwer`.
+WER is the number of substitutions, deletions, and insertions needed to turn a prediction into the reference transcription, divided by the number of words in the reference. Before scoring, the scripts normalize text `scripts/normalize_text.py`. The evaluation uses `jiwer`.
 
 Set `CHOSEN_MODEL`, `SIZE`, and `INFERENCE_TYPE` in `scripts/evaluation.py`:
 
@@ -358,7 +361,7 @@ When repeating an experiment, make sure the model size, checkpoint name, vocabul
 
 ## Known limitations
 
-- `baseline_word_boosting_inference.py` currently processes only the first ten test entries with `.head(10)`. This restriction should be removed for a complete test-set run.
+- `baseline_word_boosting_inference.py` currently processes only the first ten test entries with `.head(10)`. This restriction should be removed for a complete test-set run. But keep it to check the code runs before running the full test-set.
 - The word-prompting output directories must match the directories used by `evaluation.py`.
 - The vocabulary constants in the two prompting inference scripts should be checked before each run, especially when switching between the 10/2, 20/2, and 50/3 configurations.
 
